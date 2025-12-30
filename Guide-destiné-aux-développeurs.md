@@ -252,9 +252,9 @@ cli
 .argument("<arg>", "Description de l'argument")
 .option("--option", "Description de l'option")
 .action(({ args, options, logger }) => {
-    Logger.startOperation('Ma commande');
+    logger.startOperation('Ma commande');
     // ... logique
-    Logger.endOperation('Ma commande');
+    logger.endOperation('Ma commande');
 });
 ```
 
