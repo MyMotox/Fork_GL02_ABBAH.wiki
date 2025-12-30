@@ -9,9 +9,8 @@
 1. [Introduction & Vision](#-introduction--vision)
 2. [Stack Technique](#-stack-technique)
 3. [Organisation du Code](#-organisation-du-code)
-4. [Flux de Données](#-flux-de-données)
-5. [Guide de Maintenance](#-guide-de-maintenance)
-6. [Pistes d'Évolution & Dette Technique](#-pistes-dévolution--dette-technique)
+4. [Guide de Maintenance](#-guide-de-maintenance)
+5. [Pistes d'Évolution & Dette Technique](#-pistes-dévolution--dette-technique)
 
 ---
 
@@ -159,107 +158,6 @@ cli.command("compare-profiles", ...)   // Comparaison
 | `GiftParser.js` | Version simplifiée, multichoice uniquement |
 
 > **Note** : `QuestionParser.js` est le parser utilisé par `loadBank.js`.
-
----
-
-## 🔄 Flux de Données
-
-### Architecture générale
-
-```mermaid
-flowchart TB
-    subgraph CLI["🖥️ CLI (questionCli.js)"]
-        CMD[Commande utilisateur]
-    end
-
-    subgraph Parsing["🔄 Parsing"]
-        LP[loadBank.js]
-        QP[QuestionParser.js]
-    end
-
-    subgraph Models["📦 Modèles"]
-        Q[Question]
-        R[Réponse]
-        ES[ExamSelection]
-    end
-
-    subgraph Utils["🔧 Utilitaires"]
-        GE[GiftExporter]
-        VC[VCard]
-        SIM[simulateExam]
-    end
-
-    subgraph Profiling["📊 Profiling"]
-        PG[ProfileGenerator]
-        VG[VegaCharts]
-    end
-
-    subgraph Storage["💾 Stockage"]
-        GIFT[(Fichiers .gift)]
-        JSON[(selection.json)]
-        OUT[(outputs/)]
-    end
-
-    CMD --> LP
-    LP --> QP
-    QP --> Q
-    Q --> R
-    ES --> JSON
-
-    CMD --> ES
-    ES --> GE
-    GE --> GIFT
-
-    CMD --> SIM
-    SIM --> Q
-
-    CMD --> PG
-    PG --> VG
-    VG --> OUT
-```
-
-### Cycle de vie d'une commande `search`
-
-```mermaid
-sequenceDiagram
-    participant User as 👤 Utilisateur
-    participant CLI as questionCli.js
-    participant LB as loadBank.js
-    participant QP as QuestionParser.js
-    participant Q as Question[]
-
-    User->>CLI: gift search data "Ultimate"
-    CLI->>LB: loadBank("data")
-    LB->>QP: parseGift(contenu)
-    QP->>Q: Création des objets Question
-    Q-->>LB: [Question, Question, ...]
-    LB-->>CLI: allQuestions[]
-    CLI->>CLI: filter(q => q.text.includes("Ultimate"))
-    CLI-->>User: Affiche les résultats
-```
-
-### Cycle de vie d'un export d'examen
-
-```mermaid
-sequenceDiagram
-    participant User as 👤 Utilisateur
-    participant CLI as questionCli.js
-    participant ES as ExamSelection
-    participant VE as VerificationExam
-    participant GE as GiftExporter
-
-    User->>CLI: gift export ./examen.gift
-    CLI->>ES: list()
-    ES-->>CLI: [Question, ...]
-    CLI->>VE: checkQuestions(questions)
-    VE-->>CLI: { valid: true/false }
-    alt Validation OK
-        CLI->>GE: saveToFile(questions, path)
-        GE-->>User: Fichier créé ✅
-    else Validation KO
-        CLI-->>User: Erreur ❌
-    end
-```
 
 ---
 
